@@ -1,5 +1,6 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance.
-From ACat Require Import Cat Functor Structures.TypeC.
+Require Import Basics Setoid Equality JMeq.
+Require Import FunctionalExtensionality PropExtensionality ProofIrrelevance.
+From ACat Require Import Cat Functor CatC Util.
   
 Open Scope cat_scope.
 
@@ -20,6 +21,19 @@ Delimit Scope order_scope with order.
 Bind Scope order_scope with preorder.
 Notation "x <= y" := (le x y): order_scope.
 Open Scope order_scope.
+
+Theorem preorder_ext {a b: preorder} (HX: a.(X) = b.(X))
+  (Hle: forall x y: a.(X), x <= y <-> cast HX x <= cast HX y)
+  : a = b.
+Proof.
+  destruct a as [aX ale a_refl a_trans], b as [bX ble b_refl b_trans].
+  simpl in *. subst bX.
+  assert (ale = ble).
+  { apply functional_extensionality. intro x.
+    apply functional_extensionality. intro y. simpl in Hle.
+    apply propositional_extensionality. apply Hle. }
+  subst ble. f_equal; apply proof_irrelevance.
+Qed.
 
 Definition preorder_as_cat (p: preorder): cat.
   refine {|
@@ -71,3 +85,38 @@ Definition cat_preorder: cat.
       comp := @preorder_hom_comp;
     |}; intros; apply preorder_hom_ext; reflexivity.
 Defined.
+
+Definition preorder_hom_as_functor {a b: preorder} (f: preorder_hom a b)
+  : functor (preorder_as_cat a) (preorder_as_cat b).
+  refine {|
+      map_ob (x: ob (preorder_as_cat a)) := f.(map) x : ob (preorder_as_cat b);
+      map_hom (x y: ob (preorder_as_cat a)) (H: x <= y) :=
+        f.(respect_le) x y H;
+    |}; intros; simpl; apply proof_irrelevance.
+Defined.
+
+Definition preorder_embedding: functor cat_preorder catc.
+  refine {|
+      map_ob (x: cat_preorder.(ob)) := preorder_as_cat x : catc.(ob);
+      map_hom := @preorder_hom_as_functor;
+    |}; intros; simpl; apply functor_ext; reflexivity.
+Defined.
+
+(* TODO simplify *)
+Theorem preorder_embedding_correct: embedding preorder_embedding.
+Proof.
+  split.
+  - intros a b H. simpl in H.
+    destruct a as [aX ale a_refl a_trans], b as [bX ble b_refl b_trans].
+    inversion H as [[HX Hhom]]. subst bX.
+    apply inj_pair2 in Hhom.
+    assert (ale = ble) as Hle.
+    { apply functional_extensionality. intro x.
+      apply functional_extensionality. intro y.
+      apply (f_equal (fun f => f x y)) in Hhom.
+      apply propositional_extensionality.
+      split; intro Hxy; [exact (cast Hhom Hxy) | exact (cast (eq_sym Hhom) Hxy)]. }
+    subst ble. f_equal; apply proof_irrelevance.
+  - intros a b f g H. simpl in H. apply preorder_hom_ext.
+    inversion H as [Hmap]. exact Hmap.
+Qed.

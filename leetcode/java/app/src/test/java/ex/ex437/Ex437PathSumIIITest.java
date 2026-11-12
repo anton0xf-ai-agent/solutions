@@ -98,4 +98,9 @@ class Ex437PathSumIIITest {
         assertEquals(0, solution.pathSum(root, 4));
     }
 
+    @Test
+    void dontUseOtherBranches() {
+        assertEquals(1, solution.pathSum(node(1, node(-1), node(3)), 4));
+    }
+
 }

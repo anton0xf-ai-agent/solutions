@@ -1,30 +1,35 @@
 package ex.ex437;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /* https://leetcode.com/problems/path-sum-iii/ */
 public class Ex437PathSumIII {
+    private Map<Long, Integer> m = new HashMap<>();
+
     public int pathSum(TreeNode root, int targetSum) {
         if (root == null) {
             return 0;
         }
-        return dfs(root, targetSum, List.of((long)targetSum));
+        m.put(0L, 1);
+        return dfs(root, 0, targetSum);
     }
 
-    private int dfs(TreeNode node, long targetSum, List<Long> targetSums) {
-        int num = 0;
-        num += Collections.frequency(targetSums, (long)node.val);
-        List<Long> sums = Stream.concat(Stream.of(targetSum),
-                targetSums.stream().map(sum -> sum - node.val))
-                .toList();
+    private int dfs(TreeNode node, long sum, long targetSum) {
+        int count = 0;
+        sum += node.val;
+        count += m.getOrDefault(sum - targetSum, 0);
+        m.merge(sum, 1, Integer::sum);
         if (node.left != null) {
-            num += dfs(node.left, targetSum, sums);
+            count += dfs(node.left, sum, targetSum);
         }
         if(node.right != null){
-            num += dfs(node.right, targetSum, sums);
+            count += dfs(node.right, sum, targetSum);
         }
-        return num;
+        m.merge(sum, -1, Integer::sum);
+        return count;
     }
 }

@@ -158,7 +158,7 @@ Definition monoid_from_alt (m: monoid_alt): monoid.
   - intro x. apply H.
 Defined.
 
-Theorem monoid_alt_iso: monoid ~~~ monoid_alt.
+Theorem monoid_alt_iso: monoid ≅[type] monoid_alt.
 Proof.
   apply iso_means_bijection.
   exists monoid_to_alt. exists monoid_from_alt.

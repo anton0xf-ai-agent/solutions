@@ -14,9 +14,6 @@ Definition catc: cat.
     |}; intros; apply functor_eq; exists eq_refl; reflexivity.
 Defined.
 
-Notation "a ~~~ b" := (@isomorphic catc a b)
-                        (at level 70, no associativity): cat_scope.
-
 Theorem embedding_iff_mono (b c: catc.(ob)) (f: b ~> c):
   embedding f <-> monomorphism f.
 Proof.

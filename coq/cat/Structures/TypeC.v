@@ -53,10 +53,7 @@ Proof.
     intro t. exact (f_equal (fun h => h t) H1).
 Qed.
 
-Notation "a ~~~ b" := (@isomorphic type a b)
-                        (at level 70, no associativity): cat_scope.
-
-Theorem iso_means_bijection (X Y: Type): X ~~~ Y <-> exists f: X -> Y, Bijective f.
+Theorem iso_means_bijection (X Y: Type): X ≅[type] Y <-> exists f: X -> Y, Bijective f.
 Proof.
   unfold isomorphic, isomorphism, inversion, inverse, Bijective. split.
   - (* -> *) intros [f [g [H1 H2]]]. unfold hom in *. simpl in *.
@@ -80,7 +77,7 @@ Module ObjectIso.
         y: Z;
       }.
 
-  Example object_iso: object ~~~ (string * Z * Z)%type.
+  Example object_iso: object ≅[type] (string * Z * Z)%type.
   Proof.
     unfold isomorphic.
     pose (fun obj => (obj.(label), obj.(x), obj.(y))) as f.
@@ -92,7 +89,7 @@ Module ObjectIso.
     - intros [[lab x] y]. reflexivity.
   Qed.
 
-  Example object_iso': object ~~~ (string * Z * Z)%type.
+  Example object_iso': object ≅[type] (string * Z * Z)%type.
   Proof.
     apply iso_means_bijection.
     pose (fun obj => (obj.(label), obj.(x), obj.(y))) as f.
@@ -177,7 +174,7 @@ Proof. reflexivity. Qed.
 
 Definition fin := Fin.t.
 
-Theorem unit_iso_one: unit ~~~ fin 1.
+Theorem unit_iso_one: unit ≅[type] fin 1.
 Proof.
   apply iso_means_bijection. exists (fun _ => F1).
   unfold Bijective. exists (fun _ => tt).
@@ -190,7 +187,7 @@ Qed.
 
 Definition choose {X: Type} (x: X): unit -> X := fun _ => x.
 
-Theorem unit_choose_element {X: Type}: X ~~~ (unit -> X).
+Theorem unit_choose_element {X: Type}: X ≅[type] (unit -> X).
 Proof.
   apply iso_means_bijection.
   exists choose. unfold Bijective.
@@ -208,4 +205,3 @@ Proof.
   - (* <- *) unfold choose, compose in H.
     apply f_equal with (f := fun g => g tt) in H. exact H.
 Qed.
-    

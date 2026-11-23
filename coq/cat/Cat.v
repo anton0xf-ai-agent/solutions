@@ -138,6 +138,11 @@ Definition isomorphic {C: cat} (a b: C.(ob)): Prop := exists f: a ~> b, isomorph
 (* \cong *)
 Notation "a ≅ b" := (isomorphic a b) (at level 70, no associativity).
 
+Notation "a ≅[ C ] b" :=
+  (@isomorphic C a b)
+    (at level 70, C at level 0, no associativity, format "a  ≅[ C ]  b")
+    : cat_scope.
+
 Theorem isomorphic_refl {C: cat} (a: C.(ob)): a ≅ a.
 Proof. exists id, id. split; unfold inverse; apply C.(id_left). Qed.
 

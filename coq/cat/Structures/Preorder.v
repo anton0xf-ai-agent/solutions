@@ -79,7 +79,7 @@ Definition preorder_reflection_inv (C: cat) (H: thin C)
 Defined.
 
 Theorem thin_is_preorder (C: cat) (Hth: thin C):
-  C ~~~ preorder_as_cat (cat_to_preorder C).
+  C ≅[catc] preorder_as_cat (cat_to_preorder C).
 Proof.
   unfold thin in Hth.
   exists (preorder_reflection C), (preorder_reflection_inv C Hth).

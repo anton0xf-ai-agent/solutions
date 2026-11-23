@@ -87,7 +87,7 @@ Module Empty.
       |}; intros [].
   Defined.
 
-  Theorem E_is_empty: E ~~~ empty.
+  Theorem E_is_empty: E ≅[catc] empty.
   Proof.
     exists F, G. unfold inversion, inverse. simpl.
     split; apply functor_ext; try intros [_ []]; intros [].
@@ -136,7 +136,7 @@ Module Singleton.
     - intros [] [] []. simpl. reflexivity.
   Qed.
 
-  Theorem S_is_singleton: S ~~~ singleton.
+  Theorem S_is_singleton: S ≅[catc] singleton.
   Proof.
     exists F, G. unfold inversion, inverse. simpl.
     split; [apply GF | apply FG].

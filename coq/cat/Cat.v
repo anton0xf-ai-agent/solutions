@@ -135,18 +135,19 @@ Definition isomorphism {C: cat} {a b: C.(ob)} (f: a ~> b): Prop :=
 
 Definition isomorphic {C: cat} (a b: C.(ob)): Prop := exists f: a ~> b, isomorphism f.
 
-Notation "a ~~ b" := (isomorphic a b) (at level 70, no associativity).
+(* \cong *)
+Notation "a ≅ b" := (isomorphic a b) (at level 70, no associativity).
 
-Theorem isomorphic_refl {C: cat} (a: C.(ob)): a ~~ a.
+Theorem isomorphic_refl {C: cat} (a: C.(ob)): a ≅ a.
 Proof. exists id, id. split; unfold inverse; apply C.(id_left). Qed.
 
-Theorem isomorphic_sym {C: cat} (a b: C.(ob)): a ~~ b -> b ~~ a.
+Theorem isomorphic_sym {C: cat} (a b: C.(ob)): a ≅ b -> b ≅ a.
 Proof.
   unfold isomorphic, isomorphism.
   intros [f [g H]]. exists g, f. apply inversion_sym. exact H.
 Qed.
 
-Theorem isomorphic_trans {C: cat} (a b c: C.(ob)): a ~~ b -> b ~~ c -> a ~~ c.
+Theorem isomorphic_trans {C: cat} (a b c: C.(ob)): a ≅ b -> b ≅ c -> a ≅ c.
 Proof.
   intros [f [f' H1]] [g [g' H2]].
   exists (f ;; g), (g' ;; f').
@@ -154,7 +155,7 @@ Proof.
 Qed.
 
 Definition uniq_up_to_isomorphism {C: cat} (P: C.(ob) -> Prop) (x: C.(ob)) :=
-  P x /\ forall y, P y -> x ~~ y.
+  P x /\ forall y, P y -> x ≅ y.
   
 Definition epimorphism {C: cat} {a b: C.(ob)} (f: a ~> b): Prop :=
   forall (c: C.(ob)) (g1 g2: b ~> c), g1 ∘ f = g2 ∘ f -> g1 = g2.
@@ -220,7 +221,7 @@ Qed.
  y -----/
  *)
 Theorem initial_iso_to_initial {C: cat} (x y: C.(ob)):
-  initial x -> x ~~ y -> initial y.
+  initial x -> x ≅ y -> initial y.
 Proof.
   unfold initial, isomorphic, isomorphism, inversion, inverse.
   intros Hx [f [f' [Hfl Hfr]]] z.
@@ -247,7 +248,7 @@ Definition discrete_cat (ob: Type): cat.
     |}; intros; apply proof_irrelevance.
 Defined.
 
-Definition skeletal (C: cat) := forall x y: C.(ob), x ~~ y -> x = y.
+Definition skeletal (C: cat) := forall x y: C.(ob), x ≅ y -> x = y.
 
 Theorem discrete_is_skeletal {ob: Type}: skeletal (discrete_cat ob).
 Proof.

@@ -78,7 +78,7 @@ Definition two: cat.
    inversion g. subst c. inversion h. subst d. reflexivity.
 Defined.
 
-Example two_not_iso (a b: two.(ob)): a ~~ b -> a = b.
+Example two_not_iso (a b: two.(ob)): a ≅ b -> a = b.
 Proof.
   unfold isomorphic, isomorphism, inversion, inverse.
   intros [f [g [H0 H1]]]. destruct a, b; try reflexivity.

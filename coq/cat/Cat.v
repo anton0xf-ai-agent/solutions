@@ -1,4 +1,5 @@
-Require Import ProofIrrelevance.
+Require Import ProofIrrelevance FunctionalExtensionality.
+From ACat Require Import Util.
 
 Set Universe Polymorphism.
 
@@ -43,6 +44,36 @@ Notation "f ∘ g" := (comp f g): cat_scope.
 Local Open Scope cat_scope.
 (* Check (forall (C: cat) (a b: C.(ob)) (f: a ~> b), True). *)
 (* Check (fun (C: cat) (a b c: C.(ob)) (f: a ~> b) (g: b ~> c) => g ∘ f). *)
+
+Theorem cat_eq (A B: cat)
+  (Hob: A.(ob) = B.(ob))
+  (Hhom: forall {x y: A.(ob)}, (x ~> y) = (cast Hob x ~> cast Hob y))
+  (Hid: forall x: A.(ob), cast Hhom (@id A x) = @id B (cast Hob x))
+  (Hcomp: forall {x y z: A.(ob)} (f: y ~> z) (g: x ~> y),
+      cast Hhom (comp f g) = comp (cast Hhom f) (cast Hhom g))
+  : A = B.
+Proof.
+  destruct A, B. simpl in *. destruct Hob. simpl in *.
+  assert (Hhom_eq: hom0 = hom1).
+  { apply functional_extensionality. intro x.
+    apply functional_extensionality. intro y.
+    apply Hhom. }
+  subst hom1.
+  assert (Hid_eq: id0 = id1).
+  { apply functional_extensionality_dep. intro x. rewrite <- Hid.
+    rewrite (cast_refl (Hhom x x)). reflexivity. }
+  subst id1.
+  assert (Hcomp_eq: comp0 = comp1).
+  { apply functional_extensionality_dep. intro x.
+    apply functional_extensionality_dep. intro y.
+    apply functional_extensionality_dep. intro z.
+    apply functional_extensionality_dep. intro f.
+    apply functional_extensionality_dep. intro g.
+    pose (H := Hcomp x y z f g).
+    repeat rewrite (cast_refl (Hhom _ _)) in H.
+    exact H. }
+  subst comp1. f_equal; apply proof_irrelevance.
+Qed.
 
 Definition prodc (A B: cat): cat.
   refine {|

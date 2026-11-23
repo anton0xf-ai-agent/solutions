@@ -3,6 +3,7 @@
 # generate Makefile by
 # coq_makefile -f _CoqProject -o CoqMakefile
 -Q . ACat
+-arg -w -arg -unknown-warning,-deprecated-missing-stdlib
 
 Intro1.v Intro2.v Intro3.v Intro4.v
 Util.v

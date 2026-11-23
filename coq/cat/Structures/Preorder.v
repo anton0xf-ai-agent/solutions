@@ -49,6 +49,47 @@ Proof.
   unfold thin. intros. simpl in *. apply proof_irrelevance.
 Qed.
 
+Definition cat_to_preorder (C: cat): preorder.
+  refine {|
+      X := C.(ob);
+      le x y := inhabited (x ~> y);
+    |}.
+  - (* le_refl *) intros. apply inhabits. apply C.(id).
+  - (* le_trans *) intros x y z Hxy Hyz.
+    destruct Hxy as [f], Hyz as [g].
+    apply inhabits. apply (comp g f).
+Defined.
+
+(* https://ncatlab.org/nlab/show/preorder#preorder_reflection *)
+Definition preorder_reflection (C: cat): functor C (preorder_as_cat (cat_to_preorder C)).
+  refine {|
+      map_ob (x: C.(ob)) := x : (preorder_as_cat (cat_to_preorder C)).(ob);
+      map_hom (x y: C.(ob)) (f: x ~> y) := inhabits f;
+    |}; intros; reflexivity.
+Defined.
+
+Definition preorder_reflection_inv (C: cat) (H: thin C)
+  : functor (preorder_as_cat (cat_to_preorder C)) C.
+  unfold thin in H.
+  unshelve refine {|
+               map_ob (x: (preorder_as_cat (cat_to_preorder C)).(ob)) := x : C.(ob);
+             |}.
+  { (* map_hom *) simpl. intros x y f. exact (uninhabit f). }
+  all: simpl; intros; apply H.
+Defined.
+
+Theorem thin_is_preorder (C: cat) (Hth: thin C):
+  C ~~~ preorder_as_cat (cat_to_preorder C).
+Proof.
+  unfold thin in Hth.
+  exists (preorder_reflection C), (preorder_reflection_inv C Hth).
+  unfold inversion, inverse. simpl. split; apply functor_ext; intros; simpl.
+  - reflexivity.
+  - rewrite (Hth x y _ f). reflexivity.
+  - reflexivity.
+  - simpl in *. rewrite (proof_irrelevance _ _ f). reflexivity.
+Qed.
+
 Record preorder_hom (dom cod: preorder) :=
   mk_preorder_hom {
     map: dom.(X) -> cod.(X);

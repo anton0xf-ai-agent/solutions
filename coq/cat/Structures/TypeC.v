@@ -130,7 +130,7 @@ Definition option_functor: type_functor.
     intro x. simpl. unfold option_map. destruct x; reflexivity.
   - (* comp *) intros A B C f g. apply functional_extensionality.
     intro x. destruct x; reflexivity.
-Qed.
+Defined.
 
 Definition list_functor: type_functor.
   refine {|
@@ -141,7 +141,7 @@ Definition list_functor: type_functor.
     intro x. apply map_id.
   - (* comp *) intros A B C f g. apply functional_extensionality.
     intro x. unfold compose. rewrite <- map_map. reflexivity.
-Qed.
+Defined.
 
 Definition type_functor_compose (G F: type_functor): type_functor.
   refine {|
@@ -171,6 +171,9 @@ Proof.
 Qed.
 
 Definition option_list_functor: type_functor := option_functor ⦿ list_functor.
+
+Example option_list_functor_ex: tmap option_list_functor nat = option (list nat).
+Proof. reflexivity. Qed.
 
 Definition fin := Fin.t.
 

@@ -1,5 +1,5 @@
 Require Import Basics PropExtensionality FunctionalExtensionality.
-Require Import List Fin FinFun Program.Equality.
+Require Import List Fin FinFun Equality.
 Require String BinInt.
 From ACat Require Import Cat Functor CatC.
 

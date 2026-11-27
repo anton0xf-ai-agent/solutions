@@ -1,5 +1,4 @@
-Require Import Basics Setoid Equality JMeq.
-Require Import FunctionalExtensionality PropExtensionality.
+Require Import Basics PropExtensionality FunctionalExtensionality Setoid JMeq.
 From ACat Require Import Util Cat Functor CatC.
   
 Open Scope cat_scope.

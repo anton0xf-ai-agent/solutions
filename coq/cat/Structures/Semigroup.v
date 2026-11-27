@@ -1,4 +1,4 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance.
+Require Import Basics PropExtensionality FunctionalExtensionality.
 From ACat Require Import Cat Functor Structures.TypeC Structures.Magma.
   
 Open Scope cat_scope.

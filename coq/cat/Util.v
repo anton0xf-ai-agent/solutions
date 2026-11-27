@@ -1,4 +1,10 @@
-Require Import ProofIrrelevance Epsilon.
+Require Import PropExtensionality ProofIrrelevanceFacts Epsilon.
+
+Module PI.
+  Definition proof_irrelevance := PropExtensionality.proof_irrelevance.
+End PI.
+
+Module Export PIFacts := ProofIrrelevanceTheory PI.
 
 Definition cast {A B: Type} (H: A = B) (a: A): B.
   subst B. exact a.

@@ -1,4 +1,4 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance Description.
+Require Import Basics PropExtensionality FunctionalExtensionality Description.
 From ACat Require Import Util Cat Functor.
 From ACat Require Import TypeC Magma Semigroup Monoid.
 

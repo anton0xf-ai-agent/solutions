@@ -1,4 +1,4 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance.
+Require Import Basics FunctionalExtensionality.
 From ACat Require Import Cat Functor TypeC Preorder.
   
 Open Scope cat_scope.

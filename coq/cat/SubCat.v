@@ -1,5 +1,5 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance.
-From ACat Require Import Cat Functor CatC Simple.
+Require Import Basics PropExtensionality FunctionalExtensionality.
+From ACat Require Import Util Cat Functor CatC Simple.
 
 Open Scope cat_scope.
 

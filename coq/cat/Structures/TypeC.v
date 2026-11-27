@@ -1,4 +1,4 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance.
+Require Import Basics PropExtensionality FunctionalExtensionality.
 Require Import List Fin FinFun Program.Equality.
 Require String BinInt.
 From ACat Require Import Cat Functor CatC.

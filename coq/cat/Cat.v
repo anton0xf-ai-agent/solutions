@@ -1,4 +1,4 @@
-Require Import ProofIrrelevance FunctionalExtensionality.
+Require Import PropExtensionality FunctionalExtensionality.
 From ACat Require Import Util.
 
 Set Universe Polymorphism.

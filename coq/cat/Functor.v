@@ -1,4 +1,4 @@
-Require Import Basics FunctionalExtensionality ProofIrrelevance JMeq.
+Require Import Basics PropExtensionality FunctionalExtensionality JMeq.
 From ACat Require Import Cat.
 
 Open Scope cat_scope.

@@ -1,4 +1,4 @@
-Require Import PropExtensionality ProofIrrelevanceFacts Epsilon.
+Require Import PropExtensionality ProofIrrelevanceFacts Description.
 
 Module PI.
   Definition proof_irrelevance := PropExtensionality.proof_irrelevance.
@@ -16,4 +16,13 @@ Proof.
   rewrite Heq. simpl. reflexivity.
 Qed.
 
-Definition uninhabit {X: Type} (H: inhabited X): X := epsilon H (fun _ => True).
+Definition uninhabit_unique {X: Type}
+  (H: inhabited X)
+  (Hu: forall x y: X, x = y)
+  : X.
+  pose (P := fun _: X => True). apply proj1_sig with P.
+  apply constructive_definite_description.
+  destruct H as [x]. exists x.  split.
+  - exact I.
+  - intros y _. apply Hu.
+Defined.

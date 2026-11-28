@@ -73,7 +73,7 @@ Definition preorder_reflection_inv (C: cat) (H: thin C)
   unshelve refine {|
                map_ob (x: (preorder_as_cat (cat_to_preorder C)).(ob)) := x : C.(ob);
              |}.
-  { (* map_hom *) simpl. intros x y f. exact (uninhabit f). }
+  { (* map_hom *) simpl. intros x y f. exact (uninhabit_unique f (H x y)). }
   all: simpl; intros; apply H.
 Defined.
 

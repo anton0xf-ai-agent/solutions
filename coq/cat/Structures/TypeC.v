@@ -17,7 +17,7 @@ Definition fun_as_functor {A B: Type} (f: A -> B)
       map_hom x y (H: x = y) := f_equal f H;
     |}.
   - intros. simpl. reflexivity.
-  - intros. simpl. apply proof_irrelevance.
+  - simpl. intros a b c Hbc Hab. destruct Hbc. simpl. reflexivity.
 Defined.
 
 Definition type: cat.

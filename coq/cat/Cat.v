@@ -250,7 +250,10 @@ Definition discrete_cat (ob: Type): cat.
       hom x y := x = y;
       id x := eq_refl;
       comp x y z (Hyz: y = z) (Hxy: x = y) := eq_trans Hxy Hyz;
-    |}; intros; apply proof_irrelevance.
+    |}; intros.
+  - reflexivity.
+  - destruct f. reflexivity.
+  - destruct f, g, h. reflexivity.
 Defined.
 
 Definition skeletal (C: cat) := forall x y: C.(ob), x ≅ y -> x = y.

@@ -123,11 +123,9 @@ Module Singleton.
 
   Theorem GF: G ⊚ F = id_functor S.
   Proof.
-    apply functor_ext.
-    - intros [[] Hx]. simpl in *. f_equal. apply proof_irrelevance.
-    - intros [[] Hx] [[] Hy] [[] Hf]. simpl in *.
-      assert (Hf = I) by (apply proof_irrelevance). subst Hf.
-      reflexivity.
+    apply functor_ext; simpl.
+    - intros [[] []]. reflexivity.
+    - intros _ _ [[] []]. reflexivity.
   Qed.
 
   Theorem FG: F ⊚ G = id_functor singleton.

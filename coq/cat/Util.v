@@ -1,10 +1,12 @@
-Require Import PropExtensionality ProofIrrelevanceFacts Description.
+Require Import PropExtensionality ProofIrrelevanceFacts Description JMeq.
 
 Module PI.
   Definition proof_irrelevance := PropExtensionality.proof_irrelevance.
 End PI.
 
 Module Export PIFacts := ProofIrrelevanceTheory PI.
+
+Notation " x ~= y " := (@JMeq _ x _ y) (at level 70, no associativity).
 
 Definition cast {A B: Type} (H: A = B) (a: A): B.
   subst B. exact a.

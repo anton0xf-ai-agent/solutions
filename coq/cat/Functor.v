@@ -1,5 +1,5 @@
 Require Import Basics PropExtensionality FunctionalExtensionality JMeq.
-From ACat Require Import Cat.
+From ACat Require Import Cat Util.
 
 Open Scope cat_scope.
 
@@ -59,18 +59,11 @@ Notation "G ⊚ F" := (functor_compose G F) (at level 40, left associativity): c
 Definition cast_hom_type (A B : cat) (m : A.(ob) -> B.(ob)) : Type :=
   forall a b : A.(ob), A.(hom) a b -> B.(hom) (m a) (m b).
 
-(* Check (fun (A B: cat) (F: functor A B) => @map_hom A B F). *)
-(* forall (A B : cat) (F : functor A B) (a b : ob A), a ~> b -> map_ob a ~> map_ob b *)
-
 Definition cast_map_hom_type {A B: cat} (F G: functor A B) (H: F.(map_ob) = G.(map_ob))
   : forall a b: A.(ob), a ~> b -> G.(map_ob) a ~> G.(map_ob) b := 
   eq_rect F.(map_ob) (cast_hom_type A B) (@map_hom A B F) G.(map_ob) H.
 
-(* Check (forall (A B: cat) (F G: functor A B), *)
-(*         exists H_ob : @map_ob A B F = @map_ob A B G, *)
-(*           cast_map_hom_type F G H_ob = (@map_hom A B G)). *)
-
-Theorem functor_eq {A B: cat} (F G: functor A B):
+Theorem functor_eq_iff {A B: cat} (F G: functor A B):
   F = G <-> (exists H: F.(map_ob) = G.(map_ob), cast_map_hom_type F G H = @map_hom A B G).
 Proof.
   split. { intros Ef. rewrite Ef. exists eq_refl. reflexivity. }
@@ -81,7 +74,7 @@ Qed.
 
 Theorem functor_ext {A B: cat} (F G: functor A B):
   (forall x, F.(map_ob) x = G.(map_ob) x) ->
-  (forall x y (f: x ~> y), JMeq (F.(map_hom) f) (G.(map_hom) f)) ->
+  (forall x y (f: x ~> y), F.(map_hom) f ~= G.(map_hom) f) ->
   F = G.
 Proof.
   intros Hob Hhom.

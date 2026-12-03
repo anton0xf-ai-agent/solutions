@@ -17,7 +17,7 @@ Arguments mid {_}.
 Arguments mid_left {_}.
 Arguments mid_right {_}.
 
-Theorem monoid_eq (a b: monoid)
+Theorem monoid_ext (a b: monoid)
   (Hs: a.(monoid_semigroup) = b.(monoid_semigroup))
   (Hid: cast (semigroup_carrier_eq Hs) a.(mid) = b.(mid)):
   a = b.
@@ -168,7 +168,7 @@ Proof.
     | |- (let (x, i) := ?p in _) = _ =>
         destruct p as [e H]
     end.
-    simpl in e. unshelve eapply monoid_eq. { reflexivity. }
+    simpl in e. unshelve eapply monoid_ext. { reflexivity. }
     simpl. apply (@mid_unique (monoid_to_alt m) e mid H).
     destruct m. simpl in e. unfold is_mid. intros x. split; auto.
   - unfold monoid_to_alt. destruct m as [m mmid]. unfold monoid_from_alt.

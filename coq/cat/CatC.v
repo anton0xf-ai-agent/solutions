@@ -11,7 +11,7 @@ Definition catc: cat.
       hom := functor;
       id := id_functor;
       comp := @functor_compose;
-    |}; intros; apply functor_eq; exists eq_refl; reflexivity.
+    |}; intros; apply functor_ext; reflexivity.
 Defined.
 
 Theorem embedding_iff_mono (b c: catc.(ob)) (f: b ~> c):

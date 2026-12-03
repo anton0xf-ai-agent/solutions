@@ -10,7 +10,7 @@ Record semigroup :=
       mu_assoc (x y z: semigroup_magma.(M)): x * (y * z) = (x * y) * z;
     }.
 
-Theorem semigoup_eq (a b: semigroup):
+Theorem semigoup_ext (a b: semigroup):
   a.(semigroup_magma) = b.(semigroup_magma) -> a = b.
 Proof.
   intro H. destruct a as [a a_assoc], b as [b b_assoc].

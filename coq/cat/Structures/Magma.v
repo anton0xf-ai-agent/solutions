@@ -1,5 +1,5 @@
-Require Import Basics PropExtensionality FunctionalExtensionality.
-From ACat Require Import Cat Functor Structures.TypeC.
+Require Import Basics PropExtensionality FunctionalExtensionality JMeq.
+From ACat Require Import Cat Functor TypeC Util.
   
 Open Scope cat_scope.
 
@@ -19,15 +19,29 @@ Notation "x * y" := (mu x y): magma_scope.
 
 Open Scope magma_scope.
 
-Definition cast_mu {M N: Type} (H: M = N) (mu: M -> M -> M): N -> N -> N.
-  subst M. exact mu.
-Defined.
+Theorem magma_ext (A B: magma)
+  (HM: M A = M B)
+  (Hmu: forall x y: A, cast HM (x * y) = cast HM x * cast HM y)
+  : A = B.
+Proof.
+  destruct A as [AM Amu], B as [BM Bmu].
+  simpl in *. subst BM.  f_equal.
+  apply functional_extensionality. intro x.
+  apply functional_extensionality. intro y.
+  apply Hmu.
+Qed.
 
-Theorem magma_eq (M N: Type) (mu: M -> M -> M) (nu: N -> N -> N)
-  (HM: M = N)
-  (Hmu: cast_mu HM mu = nu):
-  mk_magma M mu = mk_magma N nu.
-Proof. subst N nu. reflexivity. Qed.  
+Theorem magma_ext_JMeq (A B: magma)
+  (HM: M A = M B)
+  (Hmu: forall (x y: A) (x' y': B), x ~= x' -> y ~= y' -> x * y ~= x' * y')
+  : A = B.
+Proof.
+  destruct A as [AM Amu], B as [BM Bmu].
+  simpl in *. subst BM. f_equal.
+  apply functional_extensionality. intro x.
+  apply functional_extensionality. intro y.
+  rewrite Hmu with x y x y; reflexivity.
+Qed.  
 
 Record magma_hom (dom cod: magma) :=
   mk_magma_hom {

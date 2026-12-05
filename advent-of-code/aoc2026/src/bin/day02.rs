@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 fn main() {
     let file_content = std::fs::read_to_string("inputs/day02.txt").expect("read error");
     let input = file_content.lines().next().expect("no data");
@@ -26,22 +24,27 @@ fn part1(prog: &[i64]) -> i64 {
 }
 
 fn part2(prog: &[i64]) -> i64 {
-    let mut m: HashMap<i64, i64> = prog.iter().fold(HashMap::new(), |mut acc, &p| {
-        *acc.entry(p).or_insert(0) += 1;
-        acc
-    });
+    let mut counts = [0_usize; 6];
+    for &p in prog {
+        counts[p as usize] += 1;
+    }
+
     let mut w: i64 = 0;
-    while !m.is_empty() {
-        let (&p, &n) = m
+    let n = counts.iter().filter(|&&n| n > 0).count();
+    for _ in 0..n {
+        let (p, _) = counts
             .iter()
-            .max_by_key(|&(&p, _)| dist(w, p))
-            .expect("map shouldn't be empty");
-        w += dist(w, p);
-        if n == 1 {
-            m.remove(&p);
-        } else {
-            *m.get_mut(&p).expect("key not found") -= 1;
-        }
+            .enumerate()
+            .filter(|&(_, &n)| n > 0)
+            .max_by_key(|&(p, _)| dist(w, p as i64))
+            .expect("program is empty");
+        w += dist(w, p as i64);
+        counts[p] -= 1;
+
+        let pos = (w % 6) as usize;
+        let count = counts[pos];
+        w += 6 * count as i64;
+        counts[pos] = 0;
     }
     w
 }

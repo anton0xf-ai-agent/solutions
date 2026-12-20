@@ -1,0 +1,19 @@
+#lang rzk-1
+-- Łukasiewicz's three-valued logic L3
+#data tribool := F | I | T
+
+#def tri_neg (b : tribool)
+  : tribool
+  := match b (F ⇒ T | I ⇒ I | T ⇒ F)
+
+#def tri_neg_neg (b : tribool)
+  : tri_neg (tri_neg b) = b
+  := match b (F ⇒ refl | I ⇒ refl | T ⇒ refl)
+
+#def id (A : U) (a : A)
+  : A
+  := a
+
+#def S (A B C : U) (f : A → B → C) (g : A → B) (a : A)
+  : C
+  := f a (g a)

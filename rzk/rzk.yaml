@@ -1,0 +1,5 @@
+include:
+  - '*.rzk'
+  - '*.rzk.md'
+  - 'src/**/*.rzk'
+  - 'src/**/*.rzk.md'

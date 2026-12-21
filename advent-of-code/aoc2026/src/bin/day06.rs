@@ -50,16 +50,14 @@ fn part1(g: &Graph) -> u64 {
         .filter(|&(_, ys)| ys.len() == 2)
         .map(|(&x, _)| x)
         .collect();
-    let mut visited = HashSet::<u64>::new();
+    let mut visited: HashSet<u64> = q.iter().copied().collect();
     let mut last: u64 = 0;
     while let Some(x) = q.pop_front() {
-        if visited.contains(&x) {
-            continue;
-        }
-        visited.insert(x);
         last = x;
         for &y in &g[&x] {
-            q.push_back(y);
+            if visited.insert(y) {
+                q.push_back(y);
+            }
         }
     }
     last

@@ -2,6 +2,8 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <unistd.h>
+#include <setjmp.h>
+#include <errno.h>
 
 #define BUF_SIZE 4096
 
@@ -10,6 +12,7 @@ struct out
   char buf[BUF_SIZE];
   size_t len;
   int count;
+  jmp_buf env;
 };
 
 static void flush(struct out* o)
@@ -18,7 +21,10 @@ static void flush(struct out* o)
   while (written < o->len){
     ssize_t n = write(STDOUT_FILENO, o->buf + written, o->len - written);
     if (n < 0) {
-      break;
+      if (errno == EINTR) {
+        continue;
+      }
+      longjmp(o->env, 1);
     }
     written += (size_t)n;
   }
@@ -66,11 +72,16 @@ static void print_string(struct out* o, const char* s)
 /*   return print_unsigned(value, 10); */
 /* } */
 
-void myprintf(const char *format, ...)
+int myprintf(const char* volatile format, ...)
 {
   struct out o = { 0 };
   va_list ap;
   va_start(ap, format);
+
+  if (setjmp(o.env) != 0) {
+    va_end(ap);
+    return -1;
+  }
 
   while (*format) {
     if (*format != '%') {
@@ -116,6 +127,6 @@ void myprintf(const char *format, ...)
     }
   }
   flush(&o);
-
   va_end(ap);
+  return 0;
 }

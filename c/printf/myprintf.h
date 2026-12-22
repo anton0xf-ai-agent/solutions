@@ -1,6 +1,6 @@
 #ifndef MYPRINTF_H
 #define MYPRINTF_H
 
-int myprintf(const char *format, ...);
+void myprintf(const char *format, ...);
 
 #endif // MYPRINTF_H

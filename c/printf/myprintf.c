@@ -1,52 +1,80 @@
 #include "myprintf.h"
 #include <stdarg.h>
-#include <stdio.h>
+#include <stddef.h>
+#include <unistd.h>
 
-static int print_string(const char* s)
+#define BUF_SIZE 4096
+
+struct out
 {
-  int count = 0;
-  if (s == NULL)
+  char buf[BUF_SIZE];
+  size_t len;
+  int count;
+};
+
+static void flush(struct out* o)
+{
+  size_t written = 0;
+  while (written < o->len){
+    ssize_t n = write(STDOUT_FILENO, o->buf + written, o->len - written);
+    if (n < 0) {
+      break;
+    }
+    written += (size_t)n;
+  }
+  o->len = 0;
+}
+
+static void print_char(struct out* o, char c)
+{
+  if(o->len == BUF_SIZE) {
+    flush(o);
+  }
+  o->buf[o->len++] = c;
+  o->count++;
+}
+
+static void print_string(struct out* o, const char* s)
+{
+  if (s == NULL) {
     s = "(null)";
+  }
 
   while (*s) {
-    putchar(*s++);
-    count++;
+    print_char(o, *s++);
   }
-
-  return count;
 }
 
-static int print_unsigned(unsigned value, unsigned base)
-{
-  int count = 0;
+/* static int print_unsigned(unsigned value, unsigned base) */
+/* { */
+/*   int count = 0; */
 
-  if (value >= base)
-    count = print_unsigned(value / base, base);
+/*   if (value >= base) */
+/*     count = print_unsigned(value / base, base); */
     
-  putchar("0123456789abcdef"[value % base]);
-  return count + 1;
-}
+/*   putchar("0123456789abcdef"[value % base]); */
+/*   return count + 1; */
+/* } */
 
-static int print_signed(int value)
+/* static int print_signed(int value) */
+/* { */
+/*   if (value < 0) { */
+/*     putchar('-'); */
+/*     return 1 + print_unsigned(0u - (unsigned)value, 10); */
+/*   } */
+
+/*   return print_unsigned(value, 10); */
+/* } */
+
+void myprintf(const char *format, ...)
 {
-  if (value < 0) {
-    putchar('-');
-    return 1 + print_unsigned(0u - (unsigned)value, 10);
-  }
-
-  return print_unsigned(value, 10);
-}
-
-int myprintf(const char *format, ...)
-{
+  struct out o = { 0 };
   va_list ap;
-  int count = 0;
   va_start(ap, format);
 
   while (*format) {
     if (*format != '%') {
-      putchar(*format++);
-      count++;
+      print_char(&o, *format++);
       continue;
     }
 
@@ -54,34 +82,32 @@ int myprintf(const char *format, ...)
       break;
 
     switch (*format++) {
-      case 'd':
-        count += print_signed(va_arg(ap, int));
-        break;
+      /* case 'd': */
+      /*   count += print_signed(va_arg(ap, int)); */
+      /*   break; */
 
-      case 'u':
-        count += print_unsigned(va_arg(ap, unsigned), 10);
-        break;
+      /* case 'u': */
+      /*   count += print_unsigned(va_arg(ap, unsigned), 10); */
+      /*   break; */
 
-      case 'o':
-        count += print_unsigned(va_arg(ap, unsigned), 8);
-        break;
+      /* case 'o': */
+      /*   count += print_unsigned(va_arg(ap, unsigned), 8); */
+      /*   break; */
 
-      case 'x':
-        count += print_unsigned(va_arg(ap, unsigned), 16);
-        break;
+      /* case 'x': */
+      /*   count += print_unsigned(va_arg(ap, unsigned), 16); */
+      /*   break; */
 
       case 'c':
-        putchar(va_arg(ap, int));
-        count++;
+        print_char(&o, va_arg(ap, int));
         break;
 
       case 's':
-        count += print_string(va_arg(ap, const char *));
+        print_string(&o, va_arg(ap, const char *));
         break;
 
       case '%':
-        putchar('%');
-        count++;
+        print_char(&o, '%');
         break;
 
       default:
@@ -89,7 +115,7 @@ int myprintf(const char *format, ...)
         break;
     }
   }
+  flush(&o);
 
   va_end(ap);
-  return count;
 }

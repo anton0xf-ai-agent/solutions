@@ -51,26 +51,62 @@ static void print_string(struct out* o, const char* s)
   }
 }
 
-/* static int print_unsigned(unsigned value, unsigned base) */
-/* { */
-/*   int count = 0; */
+static const char digits[] = "0123456789abcdef";
 
-/*   if (value >= base) */
-/*     count = print_unsigned(value / base, base); */
-    
-/*   putchar("0123456789abcdef"[value % base]); */
-/*   return count + 1; */
-/* } */
+static void print_digits(struct out* o, unsigned value, unsigned base, size_t len)
+{
+  if (o->len + len > BUF_SIZE) {
+    flush(o);
+  }
+  char* cur = o->buf + o->len + len - 1;
+  do {
+    *cur-- = digits[value % base];
+    value /= base;
+  } while (value > 0);
+  o->len += len;
+  o->count += len;
+}
 
-/* static int print_signed(int value) */
-/* { */
-/*   if (value < 0) { */
-/*     putchar('-'); */
-/*     return 1 + print_unsigned(0u - (unsigned)value, 10); */
-/*   } */
+static size_t bit_width(unsigned value)
+{
+  size_t n = 1;
+  while (value >>= 1) {
+    n++;
+  }
+  return n;
+}
 
-/*   return print_unsigned(value, 10); */
-/* } */
+static void print_oct(struct out* o, unsigned value)
+{
+  print_digits(o, value, 8, (bit_width(value) + 2) / 3);
+}
+
+static void print_hex(struct out* o, unsigned value)
+{
+  print_digits(o, value, 8, (bit_width(value) + 3) / 4);
+}
+
+static const unsigned pow10[] = {0u, 10u, 100u, 1000u,
+    10000u, 100000u, 1000000u,
+    10000000u, 100000000u, 1000000000u
+    };
+
+static void print_dec(struct out* o, unsigned value)
+{
+  size_t len = bit_width(value) * 1233 / 4096; // = w / log2(10)
+  len += (value >= pow10[len]);
+  print_digits(o, value, 10, len);
+}
+
+static void print_signed(struct out* o, int value)
+{
+  if (value < 0) {
+    print_char(o, '-');
+    print_dec(o, 0u - (unsigned)value);
+  } else {
+    print_dec(o, value);
+  }
+}
 
 int myprintf(const char* volatile format, ...)
 {
@@ -93,21 +129,21 @@ int myprintf(const char* volatile format, ...)
       break;
 
     switch (*format++) {
-      /* case 'd': */
-      /*   count += print_signed(va_arg(ap, int)); */
-      /*   break; */
+      case 'd':
+        print_signed(&o, va_arg(ap, int));
+        break;
 
-      /* case 'u': */
-      /*   count += print_unsigned(va_arg(ap, unsigned), 10); */
-      /*   break; */
+      case 'u':
+        print_dec(&o, va_arg(ap, unsigned));
+        break;
 
-      /* case 'o': */
-      /*   count += print_unsigned(va_arg(ap, unsigned), 8); */
-      /*   break; */
+      case 'o':
+        print_oct(&o, va_arg(ap, unsigned));
+        break;
 
-      /* case 'x': */
-      /*   count += print_unsigned(va_arg(ap, unsigned), 16); */
-      /*   break; */
+      case 'x':
+        print_hex(&o, va_arg(ap, unsigned));
+        break;
 
       case 'c':
         print_char(&o, va_arg(ap, int));

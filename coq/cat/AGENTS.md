@@ -15,8 +15,10 @@ Learning project: formalizing category theory in Rocq.
 - `Structures/`: concrete structures (types, magma ... group, orders) as categories.
 - `Util.v`: global helpers.
 
-## Working with Anton
-- It's an educational project, so don't write the code for me. Your role is to help when I'm stuck, suggest ways to implement things, explain Rocq and category theory, and discuss options.
+## Collaboration
+- This is an educational project, so don't write code for contributors.
+  Your role is to help when they're stuck, suggest ways to implement
+  things, explain Rocq and category theory, and discuss options.
 - Show each step before taking it, and keep steps small.
 - Never commit or push without asking.
 - Start every commit message with `coq/cat:` and don't add a `Co-Authored-By` trailer.
